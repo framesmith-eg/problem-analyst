@@ -430,7 +430,7 @@ function initSafeZones() {
 
 
 /* =====================================================================
-   4) Problem Analyst - first version (rule-based guidance, no AI API)
+   4) Problem Analyst - secure server-side AI integration
    ===================================================================== */
 function initDiagnosis() {
   const issue = $('da-issue');
@@ -441,48 +441,69 @@ function initDiagnosis() {
   const button = $('da-analyze');
   if (!issue || !button || !result) return;
 
-  const playbooks = {
-    export: { title: 'فحص مشكلة التصدير والرندر', steps: [
-      'جرّب تصدير جزء قصير من المشروع بدل الفيديو كله لتحديد هل المشكلة مرتبطة بمشهد أو مؤثر معين.',
-      'تأكد من وجود مساحة تخزين فارغة كافية، ثم أغلق البرامج غير الضرورية وأعد تشغيل برنامج المونتاج.',
-      'جرّب إعداد تصدير أبسط مؤقتًا: دقة أقل أو 30 FPS، ومن غير مؤثرات ثقيلة، للمقارنة فقط.',
-      'تأكد أن مسار الحفظ متاح وأن اسم الملف ومجلد الحفظ طبيعيان. لا تحذف ملفات المشروع الأصلية.'
-    ], note: 'لو ظهر كود خطأ محدد، احتفظ به كما هو؛ هيكون أهم معلومة لتحديد السبب.' },
-    missing: { title: 'فحص مشكلة الملفات المفقودة', steps: [
-      'افتح المشروع الأصلي وتأكد هل الملف مفقود داخل التايم لاين أم أنه لا يظهر في التصدير فقط.',
-      'تحقق أن الصور والفيديوهات والصوت ما زالت في مواقعها الأصلية ولم يتم نقلها أو إعادة تسميتها.',
-      'لو البرنامج يعرض خيار Relink أو Locate، استخدمه لتحديد الملف الأصلي من مكانه الصحيح.',
-      'جرّب تصدير مقطع قصير يحتوي على الملف المتأثر، وتأكد من ظهور الملف قبل وبعد التصدير.'
-    ], note: 'لا تنقل مجلدات المشروع ولا تمسح الكاش أو الملفات المصدرية قبل عمل نسخة احتياطية.' },
-    performance: { title: 'فحص البطء والتهنيج', steps: [
-      'أغلق التطبيقات غير الضرورية وتأكد من وجود مساحة تخزين فارغة.',
-      'خفّض Preview أو Playback Resolution إن كان البرنامج يوفر هذا الخيار.',
-      'اختبر المشروع بعد تعطيل المؤثرات الثقيلة مؤقتًا، واحدًا تلو الآخر، لمعرفة العنصر المسبب للبطء.',
-      'على الكمبيوتر، راقب استهلاك الذاكرة والمعالج ومساحة القرص أثناء تشغيل المشروع.'
-    ], note: 'ما تغيّرش إعدادات النظام أو تحذف ملفات البرنامج قبل معرفة سبب الضغط.' },
-    other: { title: 'ابدأ بتحديد نطاق المشكلة', steps: [
-      'حدد هل المشكلة داخل برنامج المونتاج فقط أم تظهر في ملفات أخرى أيضًا.',
-      'جرّب مشروعًا جديدًا صغيرًا لمعرفة هل المشكلة مرتبطة بالمشروع الحالي.',
-      'دوّن رسالة الخطأ والخطوات التي تؤدي إلى المشكلة، واذكر آخر تغيير قمت به.'
-    ], note: 'التفاصيل الدقيقة تساعد على الوصول لتشخيص أدق.' }
+  const issueLabels = {
+    export: 'التصدير أو الرندر بيفشل',
+    missing: 'ملفات أو صور أو صوت مش ظاهر',
+    performance: 'بطء أو تهنيج أثناء المونتاج',
+    other: 'مشكلة أخرى'
   };
 
-  button.addEventListener('click', () => {
-    const data = playbooks[issue.value] || playbooks.other;
+  function showMessage(title, body, isError = false) {
     result.replaceChildren();
     const heading = document.createElement('h3');
-    heading.textContent = data.title;
-    const intro = document.createElement('p');
-    intro.textContent = `البرنامج: ${app.value} — الجهاز: ${device.value}`;
-    const list = document.createElement('ol');
-    data.steps.forEach((step) => { const li = document.createElement('li'); li.textContent = step; list.appendChild(li); });
-    const note = document.createElement('p');
-    note.textContent = data.note;
-    const context = document.createElement('p');
-    const supplied = details.value.trim();
-    context.textContent = supplied ? `التفاصيل التي أدخلتها: ${supplied}` : 'لم تضف تفاصيل للمشكلة بعد؛ اكتب رسالة الخطأ أو وصفًا لما يحدث للحصول على مساعدة أدق في إصدار لاحق.';
-    result.append(heading, intro, list, note, context);
+    heading.textContent = title;
+    const content = document.createElement('pre');
+    content.className = 'ai-answer';
+    content.textContent = body;
+    result.append(heading, content);
     result.hidden = false;
+    result.classList.toggle('error-state', isError);
+  }
+
+  button.addEventListener('click', async () => {
+    const description = details.value.trim();
+    if (description.length < 12) {
+      showMessage('محتاجين تفاصيل أكتر', 'اكتب وصفًا من 12 حرفًا على الأقل، ويفضل إضافة رسالة الخطأ أو المرحلة التي تظهر عندها المشكلة.', true);
+      return;
+    }
+
+    // GitHub Pages serves static files only. The same repository must also be
+    // deployed to Vercel so /api/analyze can run as a server-side function.
+    if (location.hostname.endsWith('github.io')) {
+      showMessage('الذكاء الاصطناعي لم يُفعّل على هذا الرابط بعد', 'الموقع الحالي مستضاف على GitHub Pages، وهو يشغّل ملفات الواجهة فقط. انشر نفس المستودع على Vercel وأضف مفتاح API في Environment Variables هناك، ثم افتح رابط Vercel لاستخدام التحليل الذكي. لا تضع المفتاح داخل GitHub أو في هذه الصفحة.', true);
+      return;
+    }
+
+    button.disabled = true;
+    const originalLabel = button.textContent;
+    button.textContent = 'جاري تحليل المشكلة…';
+    result.hidden = true;
+    result.classList.remove('error-state');
+
+    try {
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          issue: issue.value,
+          issueLabel: issueLabels[issue.value] || issueLabels.other,
+          app: app.value,
+          device: device.value,
+          details: description
+        })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload.error || `حدث خطأ في الخادم (${response.status}).`);
+      }
+      if (!payload.analysis) throw new Error('الخادم لم يرجع نتيجة تحليل صالحة.');
+      showMessage('نتيجة تحليل الذكاء الاصطناعي', payload.analysis);
+    } catch (error) {
+      showMessage('تعذر إكمال التحليل', error.message || 'حصل خطأ غير متوقع. حاول مرة أخرى لاحقًا.', true);
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
   });
 }
 
