@@ -428,12 +428,71 @@ function initSafeZones() {
   draw();
 }
 
+
+/* =====================================================================
+   4) Problem Analyst - first version (rule-based guidance, no AI API)
+   ===================================================================== */
+function initDiagnosis() {
+  const issue = $('da-issue');
+  const app = $('da-app');
+  const device = $('da-device');
+  const details = $('da-details');
+  const result = $('da-result');
+  const button = $('da-analyze');
+  if (!issue || !button || !result) return;
+
+  const playbooks = {
+    export: { title: 'فحص مشكلة التصدير والرندر', steps: [
+      'جرّب تصدير جزء قصير من المشروع بدل الفيديو كله لتحديد هل المشكلة مرتبطة بمشهد أو مؤثر معين.',
+      'تأكد من وجود مساحة تخزين فارغة كافية، ثم أغلق البرامج غير الضرورية وأعد تشغيل برنامج المونتاج.',
+      'جرّب إعداد تصدير أبسط مؤقتًا: دقة أقل أو 30 FPS، ومن غير مؤثرات ثقيلة، للمقارنة فقط.',
+      'تأكد أن مسار الحفظ متاح وأن اسم الملف ومجلد الحفظ طبيعيان. لا تحذف ملفات المشروع الأصلية.'
+    ], note: 'لو ظهر كود خطأ محدد، احتفظ به كما هو؛ هيكون أهم معلومة لتحديد السبب.' },
+    missing: { title: 'فحص مشكلة الملفات المفقودة', steps: [
+      'افتح المشروع الأصلي وتأكد هل الملف مفقود داخل التايم لاين أم أنه لا يظهر في التصدير فقط.',
+      'تحقق أن الصور والفيديوهات والصوت ما زالت في مواقعها الأصلية ولم يتم نقلها أو إعادة تسميتها.',
+      'لو البرنامج يعرض خيار Relink أو Locate، استخدمه لتحديد الملف الأصلي من مكانه الصحيح.',
+      'جرّب تصدير مقطع قصير يحتوي على الملف المتأثر، وتأكد من ظهور الملف قبل وبعد التصدير.'
+    ], note: 'لا تنقل مجلدات المشروع ولا تمسح الكاش أو الملفات المصدرية قبل عمل نسخة احتياطية.' },
+    performance: { title: 'فحص البطء والتهنيج', steps: [
+      'أغلق التطبيقات غير الضرورية وتأكد من وجود مساحة تخزين فارغة.',
+      'خفّض Preview أو Playback Resolution إن كان البرنامج يوفر هذا الخيار.',
+      'اختبر المشروع بعد تعطيل المؤثرات الثقيلة مؤقتًا، واحدًا تلو الآخر، لمعرفة العنصر المسبب للبطء.',
+      'على الكمبيوتر، راقب استهلاك الذاكرة والمعالج ومساحة القرص أثناء تشغيل المشروع.'
+    ], note: 'ما تغيّرش إعدادات النظام أو تحذف ملفات البرنامج قبل معرفة سبب الضغط.' },
+    other: { title: 'ابدأ بتحديد نطاق المشكلة', steps: [
+      'حدد هل المشكلة داخل برنامج المونتاج فقط أم تظهر في ملفات أخرى أيضًا.',
+      'جرّب مشروعًا جديدًا صغيرًا لمعرفة هل المشكلة مرتبطة بالمشروع الحالي.',
+      'دوّن رسالة الخطأ والخطوات التي تؤدي إلى المشكلة، واذكر آخر تغيير قمت به.'
+    ], note: 'التفاصيل الدقيقة تساعد على الوصول لتشخيص أدق.' }
+  };
+
+  button.addEventListener('click', () => {
+    const data = playbooks[issue.value] || playbooks.other;
+    result.replaceChildren();
+    const heading = document.createElement('h3');
+    heading.textContent = data.title;
+    const intro = document.createElement('p');
+    intro.textContent = `البرنامج: ${app.value} — الجهاز: ${device.value}`;
+    const list = document.createElement('ol');
+    data.steps.forEach((step) => { const li = document.createElement('li'); li.textContent = step; list.appendChild(li); });
+    const note = document.createElement('p');
+    note.textContent = data.note;
+    const context = document.createElement('p');
+    const supplied = details.value.trim();
+    context.textContent = supplied ? `التفاصيل التي أدخلتها: ${supplied}` : 'لم تضف تفاصيل للمشكلة بعد؛ اكتب رسالة الخطأ أو وصفًا لما يحدث للحصول على مساعدة أدق في إصدار لاحق.';
+    result.append(heading, intro, list, note, context);
+    result.hidden = false;
+  });
+}
+
 if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', () => {
     initTabs();
     initTimecode();
     initBitrate();
     initSafeZones();
+    initDiagnosis();
   });
 }
 

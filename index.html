@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>أدوات المونتير | Timecode · Bitrate · Safe Zones</title>
-  <meta name="description" content="أدوات سريعة وخفيفة للمونتيرين وصناع المحتوى: تحويل الفريمات إلى تايم كود، حاسبة حجم الفيديو والبيت ريت، ومولّد Safe Zones لـ Reels وTikTok وYouTube Shorts.">
+  <title>Problem Analyst for Designers | أدوات المونتير ومحلل المشاكل</title>
+  <meta name="description" content="أدوات للمونتيرين: Timecode وBitrate وSafe Zones، مع مساعد مبدئي لتشخيص مشاكل التصدير والملفات المفقودة والبطء.">
   <meta name="theme-color" content="#0f1115">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
@@ -12,8 +12,8 @@
 <body>
   <header class="site-header">
     <div class="container">
-      <h1>🎬 أدوات المونتير</h1>
-      <p class="muted">حاسبات سريعة للشغل اليومي — بتشتغل على جهازك بدون رفع أي ملفات.</p>
+      <h1>🎬 Problem Analyst for Designers</h1>
+      <p class="muted">أدوات المونتير اليومية + مساعد مبدئي لتشخيص مشاكل المونتاج. الحسابات الأساسية تعمل على جهازك.</p>
     </div>
   </header>
 
@@ -22,6 +22,7 @@
       <button class="tab active" role="tab" data-tab="timecode" aria-selected="true">⏱️ فريمات ↔ تايم كود</button>
       <button class="tab" role="tab" data-tab="bitrate" aria-selected="false">📦 حجم الفيديو / Bitrate</button>
       <button class="tab" role="tab" data-tab="safezones" aria-selected="false">📱 Safe Zones</button>
+      <button class="tab" role="tab" data-tab="diagnose" aria-selected="false">🧩 محلل المشاكل</button>
     </nav>
 
     <main>
@@ -186,10 +187,46 @@
           </div>
         </div>
       </section>
+
+      <!-- ============ 4) Problem Analyst (rule-based preview) ============ -->
+      <section id="diagnose" class="panel" role="tabpanel">
+        <h2>مساعد تشخيص مشاكل المونتاج</h2>
+        <p class="muted">اختار نوع المشكلة واكتب تفاصيلها عشان تحصل على خطوات فحص أولية. دي نسخة تجريبية بقواعد إرشادية، وليست اتصالاً بالذكاء الاصطناعي بعد.</p>
+        <div class="card">
+          <div class="grid">
+            <div class="field">
+              <label for="da-issue">نوع المشكلة</label>
+              <select id="da-issue">
+                <option value="export">التصدير أو الرندر بيفشل</option>
+                <option value="missing">ملفات أو صور أو صوت مش ظاهر</option>
+                <option value="performance">بطء أو تهنيج أثناء المونتاج</option>
+                <option value="other">مشكلة تانية</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="da-app">برنامج المونتاج</label>
+              <select id="da-app">
+                <option>CapCut</option><option>Adobe Premiere Pro</option><option>DaVinci Resolve</option><option>After Effects</option><option>Filmora</option><option>برنامج آخر</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="da-device">الجهاز</label>
+              <select id="da-device"><option>موبايل Android</option><option>iPhone / iPad</option><option>كمبيوتر Windows</option><option>Mac</option></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="da-details">اشرح اللي بيحصل (رسالة الخطأ، إمتى المشكلة بدأت، وأي تغييرات حصلت)</label>
+            <textarea id="da-details" rows="4" placeholder="مثال: التصدير بيقف عند 70%، والمشكلة بدأت بعد إضافة مؤثرات..."></textarea>
+          </div>
+          <button type="button" id="da-analyze" class="btn primary">حلّل المشكلة</button>
+          <div id="da-result" class="diagnosis-result" aria-live="polite" hidden></div>
+          <p class="note">نصيحة: ما تمسحش ملفات المشروع الأصلية قبل ما تعمل نسخة احتياطية. تجنّب مشاركة كلمات المرور أو مفاتيح الحسابات أو أي بيانات خاصة.</p>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
-      <p class="muted">كل الحسابات بتتم في المتصفح على جهازك. مفيش بيانات بتتبعت لأي مكان.</p>
+      <p class="muted">أدوات الحساب تعمل محليًا في المتصفح. مساعد التشخيص الحالي إرشادي وتجريبي؛ لم يتم ربطه بخدمة ذكاء اصطناعي أو حسابات بعد.</p>
     </footer>
   </div>
 </body>
