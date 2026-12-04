@@ -1,2 +1,67 @@
-# problem-analyst
-An AI-powered toolkit for video editors and content creators. Diagnose editing problems, analyze export errors, fix missing media, and improve editing performance — all in one place.
+# 🎬 أدوات المونتير (Editor Tools)
+
+موقع بسيط وخفيف فيه حاسبات بيحتاجها المونتير وصانع المحتوى كل يوم. بدون أي مكتبات أو Build، ملفات HTML وCSS وJS بس، وكل الحسابات بتتم في المتصفح.
+
+## الأدوات
+
+### ⏱️ فريمات ↔ تايم كود ↔ ثواني
+- تحويل في الاتجاهين بين الفريمات والتايم كود والثواني (اكتب في أي خانة والباقي يتحدث).
+- دعم 23.976 / 24 / 25 / 29.97 / 30 / 50 / 59.94 / 60 FPS.
+- دعم **Drop Frame** لـ 29.97 و 59.94.
+- كتابة سريعة للتايم كود: `00011200` تتحول لـ `00:01:12:00`.
+
+### 📦 حجم الفيديو / Bitrate
+- من البيت ريت والمدة ← الحجم التقريبي.
+- من الحجم المطلوب والمدة ← البيت ريت المطلوب للفيديو.
+- بيت ريت الصوت وOverhead الكونتينر قابلين للتعديل، وفيه قيم جاهزة (720p / 1080p / 4K).
+
+### 📱 Safe Zones
+- معاينة الهوامش اللي بتغطيها أزرار TikTok وInstagram Reels وYouTube Shorts.
+- وضع "كل المنصات" بياخد أكبر هامش من الثلاثة.
+- مقاسات 720×1280 و1080×1920 و1440×2560 و4K.
+- تحميل **PNG شفاف** تحطه فوق التايم لاين كـ Guide.
+
+> ⚠️ هوامش الـ Safe Zones تقريبية ومجمّعة من إرشادات منشورة، والمنصات بتغيّر الواجهة وبتختلف من موبايل للتاني. الهوامش قابلة للتعديل، وراجع الفيديو على موبايلك قبل النشر.
+
+## التشغيل على جهازك
+
+1. افتح الفولدر في VS Code.
+2. افتح `index.html` في المتصفح مباشرة، أو استخدم إضافة **Live Server** (كليك يمين ← Open with Live Server).
+
+## النشر على GitHub Pages
+
+```bash
+git init
+git add .
+git commit -m "Initial commit: editor tools"
+git branch -M main
+git remote add origin https://github.com/USERNAME/editor-tools.git
+git push -u origin main
+```
+
+بعدها من صفحة الريبو على GitHub:
+
+1. **Settings ← Pages**
+2. في **Build and deployment** اختار **Deploy from a branch**
+3. اختار الفرع `main` والفولدر `/ (root)` واضغط **Save**
+4. بعد دقيقة أو اتنين الموقع يبقى على: `https://USERNAME.github.io/editor-tools/`
+
+(غيّر `USERNAME` باسم حسابك.)
+
+## هيكل المشروع
+
+```
+├── index.html   # الصفحة والتبويبات
+├── style.css    # التصميم (RTL + Dark)
+├── script.js    # منطق الحسابات والواجهة
+└── README.md
+```
+
+## إضافة أداة جديدة
+
+1. أضف زرار تبويب جديد في `index.html` بـ `data-tab="اسم"` وسيكشن بنفس الـ `id`.
+2. اكتب دالة الحساب في `script.js` واستدعيها من `DOMContentLoaded`.
+
+## الترخيص
+
+لما تعمل الريبو على GitHub تقدر تضيف ترخيص (مثلاً MIT) من **Add file ← Create new file ← LICENSE** واختار Template.
