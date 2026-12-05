@@ -1,3 +1,4 @@
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -23,13 +24,22 @@ export default async function handler(req, res) {
     }
 
     const body = req.body || {};
-    const problem =
+
+    const problem = [
+      body.issueLabel || body.issue || "",
+      body.app ? `البرنامج: ${body.app}` : "",
+      body.device ? `الجهاز: ${body.device}` : "",
+      body.details ||
       body.problem ||
       body.prompt ||
       body.description ||
-      body.text;
+      body.text ||
+      ""
+    ]
+      .filter(Boolean)
+      .join("\n");
 
-    if (!problem) {
+    if (!problem.trim()) {
       return res.status(400).json({
         error: "Please describe your editing problem."
       });
@@ -48,7 +58,7 @@ export default async function handler(req, res) {
           messages: [
             {
               role: "system",
-              content: "You are an expert assistant for video editors and content creators. Diagnose editing, rendering, missing media, and performance problems. Give clear, practical, safe step-by-step solutions. Respond in the user's language."
+              content: "You are an expert assistant for video editors and content creators. Diagnose editing, rendering, missing media, and performance problems. Give clear, practical, safe step-by-step solutions. Respond in the user's language. Consider the selected editing application and device when provided. Never invent technical specifications."
             },
             {
               role: "user",
@@ -71,6 +81,12 @@ export default async function handler(req, res) {
     const result =
       data.choices?.[0]?.message?.content || "";
 
+    if (!result) {
+      return res.status(502).json({
+        error: "The AI returned an empty response."
+      });
+    }
+
     return res.status(200).json({
       success: true,
       result,
@@ -78,6 +94,8 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
+    console.error("Analysis API error:", error);
+
     return res.status(500).json({
       error: "Server error. Please try again."
     });
